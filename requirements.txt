@@ -5,3 +5,5 @@ faiss-cpu>=1.8
 groq>=0.9
 streamlit>=1.50
 python-dotenv>=1.0
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch

@@ -1,0 +1,7 @@
+pandas>=2.0
+datasets>=2.19
+sentence-transformers>=3.0
+faiss-cpu>=1.8
+groq>=0.9
+streamlit>=1.50
+python-dotenv>=1.0

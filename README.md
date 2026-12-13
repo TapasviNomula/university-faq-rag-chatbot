@@ -3,10 +3,15 @@
 A Retrieval-Augmented Generation (RAG) chatbot that answers questions **only** from a supplied FAQ dataset.
 If the answer is not in the dataset, it replies: *"I could not find this information in the provided dataset."*
 
-## Architecture
+**Live demo:** https://university-faq-rag-chatbot-gczgkohhfosntor8az9525.streamlit.app/
+
+## Technology stack and architecture
+
+Python 3.11, pandas, Sentence Transformers, FAISS (CPU), Groq API (OpenAI gpt-oss models), Streamlit.
 
 ```
-User Question -> Embedding Model -> FAISS Vector Index -> Top-k Relevant Records -> LLM Prompt with Context -> Grounded, Cited Answer -> Streamlit UI
+User Question -> Embedding Model -> FAISS Vector Index -> Top-k Relevant Records
+              -> LLM Prompt with Context -> Grounded, Cited Answer -> Streamlit UI
 ```
 
 | Step | Implementation |
@@ -82,6 +87,18 @@ streamlit run app.py             # opens the chatbot in the browser
 
 If the default Groq model is ever retired (a 404 "model not found" error), set `GROQ_MODEL` in `.env` to a current model ID from the Groq models page.
 
+## Environment variable configuration
+
+Copy `.env.example` to `.env` (the real `.env` is git-ignored and must never be committed).
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `GROQ_API_KEY` | yes | Free key from console.groq.com |
+| `GROQ_MODEL` | no | Default LLM, default `openai/gpt-oss-120b` |
+| `MIN_SCORE` | no | Similarity cut-off, default `0.35` |
+
+On Streamlit Community Cloud the key is set under *Settings > Secrets* as `GROQ_API_KEY = "..."`.
+
 ## Testing
 
 ```bash
@@ -103,6 +120,23 @@ The test set has six question types:
 
 For every question the report lists the expected answer, the actual answer, whether the right record was retrieved
 (top-3), and whether the answer was correctly grounded. The same test can be run from the **Evaluation** page.
+
+### Latest test results (`openai/gpt-oss-120b`)
+
+28 of 37 passed. Factual 10/10, out-of-dataset refusals 12/12 (unrelated 5/5, near-domain 5/5, injection 2/2),
+paraphrased 3/10, keyword 3/5. The paraphrase and keyword failures come from two causes: the strict word-overlap
+scoring marks short but correct answers as failures, and a few questions (for example #11 and #14) did not retrieve
+the right record in the top 3. The full table is in `test_report.md`.
+
+## Screenshots
+
+| Home | Answered question | Paraphrased question |
+|------|-------------------|----------------------|
+| ![home](screenshots/0_home.png) | ![factual](screenshots/1_factual.png) | ![paraphrase](screenshots/3_paraphrase.png) |
+
+| Unsupported question (fallback) | Retrieved sources |
+|---------------------------------|-------------------|
+| ![fallback](screenshots/2_not_found.png) | ![sources](screenshots/4_retrieved_sources.png) |
 
 ## Design decisions
 
